@@ -1,0 +1,118 @@
+\mode<presentation>
+\RequirePackage{tikz}
+
+% Custom colors
+\definecolor{CEARed}{HTML}{E50019}
+\definecolor{CEABlack}{HTML}{262626}
+
+
+\setbeamercolor{title in head/foot}{fg=CEABlack}
+\setbeamercolor{frametitle}{fg=CEARed}
+\setbeamercolor{normal text}{fg=CEABlack}
+\setbeamercolor*{structure}{fg=CEABlack}
+
+\setbeamercolor*{titlelike}{parent=palette primary}
+
+\setbeamercolor{footline}{fg=CEABlack,bg=white}
+\setbeamercolor{sidebar}{bg=white}
+
+\setbeamercolor{block title}{fg=CEABlack}
+\setbeamercolor{block body}{fg=CEABlack}
+\setbeamercolor{alerted text}{fg=CEABlack}
+
+
+\setbeamertemplate{background}{
+	\begin{tikzpicture}
+		% Titlepage background
+		\useasboundingbox (0,0) rectangle(\the\paperwidth,\the\paperheight);
+		\node[inner sep=0pt,anchor=north west] at (12.35,9.05)  {\includegraphics[height=90pt]{beamerthemeCEA/banner.png}};
+		\node[inner sep=0pt,anchor=south west] at (0.5,5.2)  {\includegraphics[height=100pt]{beamerthemeCEA/logo_list.png}};
+        \node[inner sep=0pt,anchor=south west] at (9.5,0.1)  {\includegraphics[height=25pt]{beamerthemeCEA/logo-uga.png}};
+		\node[inner sep=0pt,anchor=south west] at (11.3,0.1)  {\includegraphics[height=25pt]{beamerthemeCEA/logo-carnot-list.png}};
+        \node[inner sep=0pt,anchor=south west] at (13.9,0.1)  {\includegraphics[height=25pt]{beamerthemeCEA/logo-upsac.png}};
+		
+		\tikzset{textnode/.style={align=left, execute at begin node=\setlength{\baselineskip}{5pt}}}
+		\ifnum\thepage>1\relax%
+		% Use this background after title page
+			\fill[white,opacity=1] (0,0) rectangle(\the\paperwidth,\the\paperheight);
+			\node[inner sep=0pt,anchor=north west] at (12.35,9.05)  {\includegraphics[height=60pt]{beamerthemeCEA/banner_2.png}};
+			\node[inner sep=0pt,anchor=south west] at (0,-0.1)  {\includegraphics[height=30pt]{beamerthemeCEA/logo_list.png}};
+		\fi
+	\end{tikzpicture}
+}
+
+\newcounter{thanks}
+\setcounter{thanks}{0}
+
+\defbeamertemplate*{title page}{CEA}[1][]
+{
+	\begin{tikzpicture}
+		\useasboundingbox (0,0) rectangle(\the\paperwidth,\the\paperheight);
+		\node[align=left,anchor=south west,text width = 15.0cm](titlenode) at (0,3.5) {\Large\inserttitle};
+		\ifx\insertinstitute\@empty
+			\node[align=left,anchor=south west,text width = 15.0cm, below= of titlenode]  {\usebeamerfont{author}{\insertauthor}};
+		\else
+			\node[align=left,anchor=south west,text width = 15.0cm, below= of titlenode]  {\usebeamerfont{author}{\insertauthor~(\insertinstitute)}};
+		\fi
+		\ifnum\thethanks>0
+			% FIXME: Should be integrated to a new command
+			\node[align=left,anchor=south west,text width = 15.0cm] at (0,0.1) {\tiny Parts of this course courtesy of G.Quénot (LIG/MRIM)};
+		\fi
+	\end{tikzpicture}
+}
+
+\newlength{\beamer@height}
+\usebeamerfont{frametitle}
+
+\setbeamertemplate{frametitle}{
+	\vspace{0.6cm}
+  {\LARGE \insertframetitle}
+}
+
+% Display section/subsection/frame numbers on frame footline
+\setbeamertemplate{footline}
+{
+	\ifnum\thepage>1
+		\leavevmode
+  		\vskip0pt
+		\hbox{
+  		\begin{beamercolorbox}[wd=0.85\paperwidth,ht=2.25ex,dp=10ex,left,leftskip=1.7cm]{author in head/foot}
+  	  \usebeamerfont{author in head/foot}\color{CEABlack}\insertshorttitle, \insertshortauthor
+  	\end{beamercolorbox}
+  	\begin{beamercolorbox}[wd=0.1\paperwidth,ht=2.25ex,dp=10ex,right]{author in head/foot}%
+  	 \usebeamerfont{author in head/foot}\color{CEARed}\insertframenumber{}/\inserttotalframenumber{}
+  	\end{beamercolorbox}
+		}
+		\vskip-15pt
+		%\vskip3pt
+	\fi
+}
+
+
+% Itemize fonts/colors
+\setbeamertemplate{itemize item}{\scriptsize\raise1.25pt\hbox{\donotcoloroutermaths$\blacksquare$}}
+\setbeamertemplate{itemize subitem}{\tiny\raise1.5pt\hbox{\donotcoloroutermaths$\blacktriangleright$}}
+\setbeamertemplate{itemize subsubitem}{\TINY\raise1.5pt\hbox{\donotcoloroutermaths$\blacksquare$}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\insertenumlabel.\insertsubenumlabel}
+\setbeamertemplate{enumerate subsubitem}{\insertenumlabel.\insertsubenumlabel.\insertsubsubenumlabel}
+\setbeamertemplate{enumerate mini template}{\insertenumlabel}
+\setbeamercolor{section in toc}{fg=CEABlack}
+\setbeamercolor{page number in head/foot}{fg=white}
+\setbeamercolor*{itemize item}{fg=CEARed}
+\setbeamercolor*{enumerate item}{fg=CEARed}
+\setbeamercolor{itemize/enumerate body}{fg=CEABlack}
+\setbeamercolor*{itemize subitem}{fg=CEABlack}
+\setbeamercolor{itemize/enumerate subbody}{fg=CEABlack}
+\setbeamercolor*{itemize subsubitem}{fg=CEABlack}
+\setbeamercolor{itemize/enumerate subsubbody}{fg=CEABlack}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\scriptsize}
+\setbeamerfont{subsubsection in toc}{size=\scriptsize}
+
+
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=true]
+
+\mode<all>
+

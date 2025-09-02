@@ -1,0 +1,1073 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{epsfig}
+\usepackage{colortbl}
+\usepackage{multicol}
+\usepackage{blkarray}
+\usepackage{multirow}
+\usepackage{subcaption}
+\usepackage{copyrightbox}
+\usepackage{booktabs}
+\usepackage{algorithm2e}
+\usepackage{comment}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[normalem]{ulem}
+\usepackage{subcaption}
+\usepackage{fancyvrb}
+\usepackage{multimedia}
+\usepackage{xcolor}
+\usepackage{wasysym}
+\usepackage{tikz}
+\usetikzlibrary{fit}
+\usepackage{tikzsymbols}
+\usepackage[style=british]{csquotes}
+\newcommand{\backupbegin}{
+   \newcounter{finalframe}
+   \setcounter{finalframe}{\value{framenumber}}
+}
+\newcommand{\backupend}{
+   \setcounter{framenumber}{\value{finalframe}}
+}
+\setbeamertemplate{bibliography item}{\insertbiblabel}
+
+\newcommand{\ie}{\emph{i.e., \xspace}}
+\newcommand{\wrt}{\emph{{w.r.t.} \xspace }}
+\newcommand{\eg}{\emph{e.g.,\xspace}\xspace}
+\newcommand{\etc}{\emph{etc.}\xspace}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usetheme{CEA}
+
+\title{Introduction to Trustworthy \& Explainable AI}
+
+\author[Romain Xu-Darme, Gabriela Gonzales-Saez]{Romain Xu-Darme, romain.xu-darme[at]cea.fr (CEA-LIST/DILS/LSL) \\Gabriela Gonzales-Saez (LIG/VASCO)}
+
+\begin{document}
+
+\AtBeginSection{
+   \begin{frame}{Outline}
+      \tableofcontents[sectionstyle=show/shaded]
+   \end{frame}
+}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+
+\section{What is XAI and why do we need it?}
+
+\begin{frame}{Traditional programming vs machine learning}
+	\only<1>{
+		\begin{figure}
+			\centering
+			\includegraphics[width=14cm]{figures/hypo.pdf}
+		\end{figure}
+	}
+	\only<2>{
+		\begin{figure}
+			\centering
+			\includegraphics[width=12.8cm]{figures/strip.pdf}
+		\end{figure}
+	}
+\end{frame}
+
+\begin{frame}{Trust in machine-learning systems}
+	\begin{block}{Trust}
+		The \textbf{belief} (by the trustor) in the ability (of the trustee) to achieve \textbf{something}.
+	\end{block}
+	\uncover<2>{
+	\begin{tikzpicture}[overlay]
+		\node[inner sep=0pt,anchor=north west] at (0.4,1.3) {\includegraphics[width=12.8cm]{figures/trust_overlay.pdf}};
+	\end{tikzpicture}
+	}
+	\begin{itemize}
+		\uncover<3->{\item \textbf{Why is it important?}}
+			\uncover<4->{
+				\begin{itemize}
+					\item ML systems are everywhere
+					\item They \textbf{have} (and \textbf{will}) fail\footnote{https://incidentdatabase.ai/}
+					\item They are used for decision-making instead of decision-support
+					\item To comply with regulations (\eg GDPR, AI act)
+				\end{itemize}
+			}
+			\uncover<3->{\item \textbf{How?}}
+			\uncover<5->{
+				\begin{itemize}
+					\item Stakeholder empowerment: provide \textbf{relevant} and \textbf{faithful} information about the system so that the stakeholder can \textbf{choose} to trust the model.  
+				\end{itemize}
+			}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Trust in machine-learning systems}
+\begin{itemize}
+	\item What kind of information?  \cite{miller2019explanation,lipton2018mythos,ashoori2019ai,europeancommission2020assessment}
+	\begin{itemize}
+		\item Performance (TODO metrics that depend on the modality)
+		\item Algorithmic transparency (TODO reproducibility)
+		\item Data quality (TODO aleatoric /epistemic uncertainty)
+		\item Uncertainty estimation
+		\item \textbf{Interpretability}
+		\item \textbf{Explainability}
+		\item $\ldots$
+	\end{itemize}
+\end{itemize}	
+\end{frame}
+
+\begin{frame}{Interpretability v. Explainability}
+	\begin{itemize}
+		\item \textbf{Interpretability}: \textit{How} does the model work?
+		\begin{itemize}
+			\item Degree of adequacy between the mental model~\cite{miller2019explanation} of the stakeholder and how the model is actually working
+			\item Ex. {\it Your loan is refused. The model computed} $<income>/12 - 23.7 \times <age> $ {\it and the value was lower than} $2337$.
+		\end{itemize} \pause
+		\item \textbf{Explainability}: \textit{Why} does the model work this way?
+		\begin{itemize}
+			\item Provides context to a decision (can help acceptance by user, or help challenge a decision)
+			\item Ex. {\it Your loan is refused. If you had been 2 years younger, you would have obtained it} (counterfactual) 
+			\item Ex. {\it Your loan is refused. The most important factor for the decision was your postal code} (feature importance)
+			\item Ex. {\it Your loan is refused because a past customer with similar income and age as you was granted a loan but did not pay back} (case-based reasoning)
+		\end{itemize} \pause
+		\item Often interdependent concepts
+		\item \textbf{Explainable AI} Methods for interacting with the model to extract knowledge
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{XAI for Deep Learning in a nutshell}
+	\begin{figure}
+		\includegraphics[height=6.5cm]{figures/xai_taxo.pdf}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{Benefits and pitfalls of explanations}
+	\begin{itemize}
+	\item What benefits?
+	\begin{itemize}
+		\item Debug possible failure cases and/or guide the model towards a better solution
+		\item Check that properties (\eg fairness, safety) hold
+		\item Learn from the model (directly or indirectly)\footnote{https://deepmind.google/discover/blog/innovations-of-alphago/}
+	\end{itemize}
+	\pause
+	\item But explanations should satisfy some properties
+	\begin{itemize}
+		\item Faithful to the actual model behavior
+		\item Understandable by a human being (\eg compactness, simplicity)
+		\item Stable (similar phenomenons should have similar explanations)
+		\item $\ldots$
+	\end{itemize}
+\end{itemize}
+\end{frame}
+
+
+\section{Post-hoc explanation methods for models and decisions}
+
+\begin{frame}{Outline}
+	\tableofcontents[sectionstyle=show/shaded]
+ \end{frame}
+
+\begin{frame}{Taxonomy}
+	\begin{columns}
+		\begin{column}{0.3\textwidth}
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/posthoc_setting.pdf}
+			\end{figure}
+			\begin{itemize}
+				\item For the sake of simplicity, $F: \mathbb{R}^D \rightarrow \mathbb{R}$
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.7\textwidth}
+			\begin{itemize}
+				\item \textbf{Local explanation}: Provide information about $F(x)$ for some specific $x=X_0$
+				\begin{itemize}
+					\item \textcolor{Green}{\smiley} More precise information
+					\item \textcolor{red}{\frownie} Limited generalization
+				\end{itemize}
+				\item \textbf{Global explanation}: Provide information about $F$ over the entire input domain
+				\begin{itemize}
+					\item \textcolor{red}{\frownie} Coarse-grained information (global statistics)
+					\item \textcolor{Green}{\smiley} Applicable to the entire model
+				\end{itemize}
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Taxonomy}
+	\begin{columns}
+		\begin{column}{0.3\textwidth}
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/posthoc_setting.pdf}
+			\end{figure}
+			\begin{itemize}
+				\item For the sake of simplicity, $F: \mathbb{R}^D \rightarrow \mathbb{R}$
+			\end{itemize}
+		\end{column}
+		\begin{column}{0.7\textwidth}
+			\begin{itemize}
+				\item \textbf{Model-specific explanation} (transparent setting): Use information about $F$ to compute the explanation
+				\begin{itemize}
+					\item \textcolor{Green}{\smiley} More precise information
+					\item \textcolor{red}{\frownie} Requires full knowledge of the model
+				\end{itemize}
+				\item \textbf{Model-agnostic explanation} (opaque\footnote{Preferred term over ``black'' box, see https://www.acm.org/diversity-inclusion/words-matter} setting): Treat $F$ as an oracle to compute the explanation
+				\begin{itemize}
+					\item \textcolor{red}{\frownie} Less precise information
+					\item \textcolor{Green}{\smiley} Greatly increase applicability
+				\end{itemize}
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Local explanations}
+\begin{columns}
+	\begin{column}{0.3\textwidth}
+		\begin{figure}
+			\includegraphics[width=\textwidth]{figures/posthoc_setting.pdf}
+		\end{figure}
+	\end{column}
+	\begin{column}{0.7\textwidth}
+		\begin{itemize}
+			\item Feature importance
+			\begin{itemize}
+				\item \it What's the contribution of each feature in $x$ to $F(x)$?
+			\end{itemize}
+			\item Counterfactual examples
+			\begin{itemize}
+				\item \it What could have change in $x$ to obtain $y'\neq F(x)$?
+			\end{itemize}
+			\item Surrogate models
+			\begin{itemize}
+				\item \it Build a simple model $G$ approximating $F$ around $x$.
+			\end{itemize}
+			\item Concept attribution:
+			\begin{itemize}
+				\item What other interpretable concepts display a behavior similar to $x$ in $F$?
+			\end{itemize}
+			\item Attention-based~\cite{gonzalezsaez2024exploring}
+			\begin{itemize}
+				\item \it How are the features in $x$ related to one another to produce $F(x)$?
+			\end{itemize}
+		\end{itemize}
+	\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Different types of explanations for different modalities}
+	\begin{figure}
+		\includegraphics[width=\textwidth]{figures/posthoc_types.png}
+		Source: \cite{bodria2021benchmarking}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{Model-specific feature attribution}
+	\begin{itemize}
+		\item \textbf{General idea}: Back-propagation of the importance of each input feature from the output to the input
+		\item For images, visualize the importance of each pixel as a \textbf{saliency map}
+	\end{itemize}
+		\begin{figure}
+			\includegraphics[width=0.5\textwidth]{figures/smoothgrads.png}
+		\end{figure}
+\end{frame}
+
+\begin{frame}{Gradient-based methods}
+	\begin{itemize}
+		\item First proposed in~\cite{simonyan2014deep}: partial derivative of the output \wrt each input feature (gradient), computed using the chain rule, \eg \[\dfrac{\delta F}{\delta x_i} = \dfrac{\delta O}{\delta x_i} = \dfrac{\delta O}{\delta Z}\times \dfrac{\delta Z}{\delta x_i} = \dfrac{\delta O}{\delta Z}\times \dfrac{\delta Z}{\delta Y}\times \dfrac{\delta Y}{\delta x_i}\]
+	\end{itemize}
+	\begin{columns}
+		\begin{column}{0.4\textwidth}
+			\begin{figure}
+				\only<1>{
+				\includegraphics[width=\textwidth]{figures/nn.pdf}}
+				\only<2>{\includegraphics[width=\textwidth]{figures/saliency.png}}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.6\textwidth}
+			\begin{itemize}
+				\item Simple to compute
+				\item Accurate if model is piece-wise linear, \ie $F(X)=\sum_iw_ix_i \Rightarrow w_i = \dfrac{\delta F}{\delta x_i}$
+				\uncover<2->{
+					\item But sometimes hard to interpret
+				\item Stability entirely dependent on the model $F$}
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{SmoothGrad~\cite{smilkov2017smoothgrads}: Adding noise to remove noise}
+	\begin{columns}
+		\begin{column}{0.4\textwidth}
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/smoothgrads.png}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.6\textwidth}
+			\begin{itemize}
+				\item \textbf{Idea}: Compute gradients not only at $X_0$, but for multiple samples $X_i'$ close to $X_0$, then average.
+				\item $X_i' = X_0 + \mathcal{N}(0,\sigma_0^2)$
+			\end{itemize}
+			\[\dfrac{1}{N}\sum_{i=1}^N \dfrac{\delta F}{\delta X}(X_i')\]		
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Integrated gradients~\cite{sundararajan2017axiomatic}}
+	\begin{columns}
+		\begin{column}{0.3\textwidth}
+			\only<1>{
+				\includegraphics[width=1.2\textwidth]{figures/grad_sampling.pdf}
+			}
+			\only<2>{
+				\includegraphics[width=\textwidth]{figures/ig_1.png}
+			}
+			\only<3>{
+				\includegraphics[width=\textwidth]{figures/ig_2.png}
+			}
+		\end{column}
+		\begin{column}{0.7\textwidth}
+			\begin{itemize}
+				\item \textbf{Idea}: Integrate gradients along the path between $X_0$ and a baseline $X'$
+			\[IG(F,X_0,X')=(X_0-X')\int_{0}^{1}\dfrac{\delta F}{ \delta X}\left(X'+\alpha (X_0-X')\right)d\alpha\]
+				(in practice, average gradients along the path)\pause
+			\end{itemize}	
+		\end{column}
+	\end{columns}
+	\begin{itemize}
+		\item Built to satisfy desirable axioms (properties)
+		\begin{itemize}
+			\item Sensitivity: $\forall X,Y,i~(x_i \neq y_i)\land (x_{j\neq i}=y_{j \neq i}) \land (F(X) \neq F(Y)) \Rightarrow IG(F,x_i) \neq 0$
+			\item Implementation invariance: let $F$ and $G$ such that $\forall X,~F(X)=G(X)$ (functional equivalence), then $IG(F,X)=IG(G,X)$
+		\end{itemize}
+		\pause
+		\item But sensitive to the choice of baseline
+		\item Can be combined with SmoothGrad, and/or averaged over multiple baselines for increased stability
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Other feature attribution methods}
+	\begin{itemize}
+		\item Back-propagation with rules:
+		\begin{itemize}
+			\item Ignore negative gradients: DeconvNet~\cite{zeiler2014visualizing}, Guided-Backpropagation~\cite{springenberg2015striving}
+			\item Back-propagate contribution: LRP~\cite{bach2015pixel}
+			\item Back-propagate delta of activation with baseline: DeepLIFT~\cite{shrikumar2017learning}
+		\end{itemize} 
+		\item CAM-based (visualize activation of intermediate layers): GradCAM~\cite{selvaraju2017gradcam}, GradCAM++~\cite{chattopadhay2018grad}
+		\item Most methods implemented in the \textcolor{blue}{\href{https://captum.ai/}{Captum}} library
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Model-agnostic local linear surrogate}
+	\begin{columns}
+		\begin{column}{0.3\textwidth}
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/black_box.pdf}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.7\textwidth}
+			\begin{itemize}
+				\item \textbf{Setting}: $X_0 = (x_1, x_2, x_3, \ldots x_D)\in \mathbb{R}^D$.
+				\item \textbf{Objective}: Find $W=(w_1, \ldots, w_d)\in  \mathbb{R}^D$ s.t. \[G(x) = W^Tx = \sum_{i=1}^Dw_ix_i \approx F(x)\] around $X_0$, by only using $F$ as an oracle
+			\end{itemize}
+			\begin{center}
+				\textbf{Exercice} (with $X_0\in \{0,1\}^D$)
+			\end{center}		
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Using causality}
+	\begin{figure}
+		\includegraphics[width=0.7\textwidth]{figures/occlusion_reasoning.pdf}
+	\end{figure}
+\end{frame}
+
+
+\begin{frame}{A closer look at LIME~\cite{ribeiro2016why}}
+	\begin{itemize}
+		\item From $x\in \mathbb{R}^D$ to $x'\in \{0,1\}^{D'}$ = pres./abs. of \textbf{interpretable components}
+		\begin{itemize}
+			\item In particular, $X_0'=(1,1,1,\ldots, 1)$ (reference)
+		\end{itemize}
+		\item Sample multiple inputs $z$ around $X_0$, extract $z'$, then compute $G(z')$
+	\end{itemize}
+	\begin{columns}
+		\begin{column}{0.4\textwidth}
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/lime.pdf}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.6\textwidth}
+			\begin{itemize}
+				\item Linear regression to find values for $W$
+				\item Weight contribution of each sample $z$ based on distance to $X_0$
+				\item $\mathcal{L}(F,W)=\sum_{z}\pi(X_0,z)\left(F(z)-G(z')\right)^2$
+				with $\pi(X,z) = e^{-\frac{d(X,z)^2}{\sigma^2}}$ for some distance $d$
+				\item The more samples, the better the approximation, but exponential blow-up!
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Solving the scaling issue for images (\cite{ribeiro2016why,ribeiro2018anchors,petsiuk2018rise})}
+\begin{figure}
+	\includegraphics[width=0.8\textwidth]{figures/occlusion_based.pdf}
+\end{figure}
+\end{frame}
+
+\begin{frame}{Examples of LIME explanations for images}
+	\begin{figure}
+		\includegraphics[width=0.8\textwidth]{figures/lime.png}
+	\end{figure}
+	\end{frame}
+
+\begin{frame}{SHAP~\cite{lundberg2017unified}}
+	\begin{itemize}
+		\item A generalization of LIME, \ie find linear model on binary features \[g(x')=w_0 + \sum_{i}w_ix_i'\]
+		\item Model parameter $W$ found using \textbf{Shapley values} from game theory
+		\begin{itemize}
+			\item $w_i$: Average marginal contribution of $x_i'$ over all possible values (coalitions) of $x'$
+			\item \textbf{Intuition}: Difference between the average value of two models trained when $x_i'$ is present/absent
+			% \item Accuracy: $w_0 + \sum_iw_i = f(x)$, Missingness: $x_i'=0 \Rightarrow w_i=0$
+			% \item Consistency: $w_i$ should increase with the contribution of feature $x_i$
+			\[w_i = \sum_{z'\in \{0,1\}^{D'}} \dfrac{|z'|!(D'-|z'|-1)!}{D'!}\left(F(h_x(z))-F(h_x(z'\setminus i))\right) \]
+			where $h_x$ converts a binary vector into a valid input for $F$
+			\item Computationally intractable in practice
+		\end{itemize}
+		\item Kernel-SHAP: Approximation similar to LIME but different weight $\pi$ (based on number of active features in $z'$ rather than distance to $X_0$)
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Overview of model agnostic methods}
+	\begin{itemize}
+		\item RISE~\cite{petsiuk2018rise}: Weights $W$ computed as $w_i = E\left(F(x)~|~x_i'=1\right)$
+		\item LIME~\cite{ribeiro2016why}: Linear surrogate model over the presence/absence of features
+		\item SHAP~\cite{lundberg2017unified}: Generalization of LIME, with parameter computation grounded in game theory
+		\item Anchors~\cite{ribeiro2018anchors}: If-Then rules based on the presence/absence of features + \textbf{scope} of applicability of the rule
+	\end{itemize}
+	\begin{figure}
+		\copyrightbox{\includegraphics[width=0.8\textwidth]{figures/anchors.png}}{Source: Anchors~\cite{ribeiro2018anchors}}
+	\end{figure}
+\end{frame}
+
+
+\begin{frame}{Example-based explanations: counterfactuals}
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/decision_tree.pdf}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\begin{itemize}
+				\item Local explanation: ``\textit{A sea turtle is a reptile because it is cold-blooded, has legs, lays eggs, lives in an aquatic environment and does not hibernate.}''
+				\item Counterfactual (closest): ``\textit{If it had hibernated, it would have been an amphibian.}''
+				\item Counterfactual (targeted): ``\textit{To be considered a fish, the sea turtle should not have had legs, or should have give birth.}''
+			\end{itemize}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Finding counterfactuals for DL models}
+	\begin{itemize}
+		\item \textbf{Problem}: Given $X_0$, $F(X_0)$ and target output $T \neq F(X_0)$, find $X'$ ``close to'' $X_0$ such that $F(X')=T$ $\approx$ adversarial examples, with difference!
+		\item Solution for adversarial examples: regression task w. gradient descent~\cite{szegedy2014intriguingpropertiesneuralnetworks}
+		\[\min\limits_{\|X_0-X'\|<\epsilon} |F(X')-T| \]
+		but usually only tiny changes between $X_0$ and $X'$...
+		\item Counterfactuals:
+		\begin{itemize}
+			\item Constraint: create realistic~\cite{Wachter2017CounterfactualEW} examples with visible (semantic) differences
+			\item Nearest training sample (baseline in~\cite{artelt2024analyzinginfluencetrainingsamples}): $\max\limits_{X', F(X')=T} S(X_0,X')$ for some similarity $S$.
+			\item Features swap~\cite{goyal19counterfactual}: knowing $X_1$, s.t. $F(X_1)=T$, replace parts of $X_0$ with parts of $X_1$ to create $X'$ s.t. $F(X')=T$ (challenge: ``part'' alignment between images)
+
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Concept-based explanations}
+	\begin{itemize}
+		\item Testing with Concept Activation Vectors (TCAV)~\cite{Kim2017InterpretabilityBF}
+		\item 
+		\only<1>{$f_l:\mathbb{R}^n\rightarrow\mathbb{R}^m$, restriction of $f$ to an intermediate layer with $l$ neurons (class independent)}
+		\only<2>{CAV $v_C^l$: the normal vector to a learned decision boundary between positive/negative samples of a concept (class independent)}
+		\only<3>{Class $k$ sensitivity to concept $C$ at $x$: $S_{C,k,l}(x)=\nabla h_{l,k}(f_l(x))\cdot v_C^l$ \\ \ie does adding $v_C^l$ to $f_l(x)$ increase $k$-th logit value?}
+	\end{itemize}
+	\begin{figure}
+		\includegraphics[width=\textwidth]{figures/TCAV.jpg}
+	\end{figure}
+\end{frame}
+
+
+\begin{frame}{A word about global explanations}
+	\begin{itemize}
+		\item Average statistics over finite number of samples (low dimensional tasks)
+		\item Build global surrogate (decision tree, linear model)
+		\begin{itemize}
+			\item Trained on outputs of the original model
+			\item Usually very imprecise (otherwise, would replace original model)
+		\end{itemize}
+		\item Or explain individual components of the model (\eg circuits\footnote{https://distill.pub/2020/circuits/zoom-in/})
+	\end{itemize}
+	\begin{figure}
+		\includegraphics[width=0.7\textwidth]{figures/circuits.png}
+	\end{figure}
+\end{frame}
+
+\section{Designing self-explainable models}
+
+\begin{frame}{Recall: Explainable AI taxonomy}
+	\centering
+	\includegraphics[width=0.7\textwidth]{figures/xai_taxo.pdf}
+ \end{frame}
+ 
+\begin{frame}{Self-explainable model: definition}
+	\begin{itemize}
+		\item A model where interpretability (the \textit{how}) and explainability (the \textit{why}) meet.
+		\item Ex. decision trees/rules, linear/logistic regression, more complex handcrafted expert systems
+		\item Often associated with prerequisites
+		\begin{itemize}
+			\item Simulatable (simple):  the user should be able to reproduce the result of the model with reasonable time and processing resources
+			\item Decomposable (understandable): each input, parameter of the model, and intermediate computation inside
+			the model admits an {\it ``intuitive explanation''}~\cite{lipton2018mythos}.
+		\end{itemize}
+		\pause
+		\item {\bf Problem with multimedia applications}:
+		\begin{itemize}
+			\item High dimensional data $\rightarrow$ \textcolor{red}{not decomposable}
+			\item Complex models $\rightarrow$ \textcolor{red}{not simulatable}
+		\end{itemize}
+		\item In this course, illustration on classification task.
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Splitting the problem}
+\begin{columns}
+	\begin{column}{0.4\textwidth}
+		\includegraphics[width=\textwidth]{figures/interpretable_vision.png}
+	\end{column}
+	\begin{column}{0.6\textwidth}
+		\begin{enumerate}
+			\item Extract semantic components (``attributes'') from high dimensional/abstract input
+			\item Apply interpretable decision-making process to these components
+		\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Splitting the problem}
+	\begin{columns}
+		\begin{column}{0.4\textwidth}
+			\includegraphics[width=\textwidth]{figures/interpretable_vision.png}
+		\end{column}
+		\begin{column}{0.6\textwidth}
+		\begin{itemize}
+			\item \textbf{Supervised learning} (regression): Concept/attribute-based
+			\begin{itemize}
+				\item \textcolor{Green}{\smiley}: Well-identified concepts
+				\item \textcolor{Red}{\frownie}: Requires external training set/annotations
+			\end{itemize}
+			\item \textbf{Weakly supervised}: Case-based reasoning, SENN~\cite{alvarez2018senn}
+			\begin{itemize}
+				\item Infer attributes as the model is training for the overall task
+				\item \textcolor{Green}{\smiley}: No need for external training set
+				\item \textcolor{Red}{\frownie}: Concepts = data-points, sometimes unclear semantic
+			\end{itemize}
+		\end{itemize}
+	\end{column}
+	\end{columns}
+\end{frame}
+
+
+\begin{frame}{2018, Towards Robust Interpretability	with Self-Explaining Neural Networks (SENNs)}
+	\begin{figure}
+		\includegraphics[width=0.7\textwidth]{figures/senn.pdf}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{SENN: Formal definition}
+	\begin{figure}
+		\includegraphics[width=\textwidth]{figures/senn_formal.png}
+	\end{figure}
+		\centering
+$f(x)=\sum\limits_{i=1}^k\theta(x)_ih(x)_i$ (linear model) satisfies (P1), (P2)
+\end{frame}
+
+\begin{frame}{SENN: Formal definition}
+\begin{itemize}
+	\item P4: $h(x)$ interpretable representation of $x$
+	\begin{itemize}
+		\item Concept encoder $h$ trained as an auto-encoder
+	\end{itemize}
+	\item P3: $\theta$ is locally difference-bounded by $h$ ($\approx$ Lipshitz continuity)
+	\[\forall x, \exists (\eta,~L),~s.t.~\|x-x'\|<\eta \Rightarrow \|\theta(x)-\theta(x')\| \leq L\|h(x)-h(x')\|\]
+	\begin{itemize}
+		\item \textbf{Idea}: Similar inputs (\wrt concept space) to should have similar explanations
+	\end{itemize}
+	\item To satisfy P1 to P5, mix between objective functions and design choices
+	\item But experiments limited to toy/low dimensional datasets (MNIST, CIFAR, COMPAS) $\rightarrow$ hard to evaluate scalability
+\end{itemize}
+\end{frame}
+
+\begin{frame}{2019, This Looks Like That: Deep Learning for
+	Interpretable Image Recognition}
+	\begin{itemize}
+		\item Reimplementation of the (old) principle of {\bf case-based reasoning} (CBR), with modern feature extractors.
+		\item Already tried in 2014 for Image Retrieval~\cite{razavian2014cnn}
+	\end{itemize}	
+	\begin{block}{}
+	   \textit{Case-based reasoning means using old experiences to understand and solve new problems. In case-based reasoning, a reasoner \textbf{remembers} a previous situation similar to the current one and uses that to solve the new problem.}~\cite{kolodner1992introduction}
+	\end{block}
+	Remembering = memorizing previous examples:
+	\begin{itemize}
+	   \item In the context of ML, previous examples = training data. All training data?
+	   \item No, a subset of well-chosen representatives called \textbf{prototypes}.
+	\end{itemize}
+ \end{frame}
+ 
+ 
+ \begin{frame}{Case-based reasoning for images (in theory)}
+	\centering
+	\includegraphics[width=0.9\textwidth]{figures/case_based_reasoning_theory.png}
+ \end{frame}
+ 
+  
+ \begin{frame}{Using methods from MIR}
+	\textbf{Idea}: Use DL media encoders to extract features (embeddings) from inputs, such that proximity in feature space $\Leftrightarrow$ similarity in input space
+	\begin{figure}
+	   \centering
+	   \includegraphics[width=0.5\textwidth]{figures/embeddings.png}   
+	\end{figure}
+	Very similar to challenges of multimedia information retrieval 
+ \end{frame}
+ 
+\begin{frame}{Global v. part prototypes}
+\begin{itemize}
+	\item Global prototypes~\cite{Angelov2020TowardsDM,sercan2020protoattend}
+	\begin{itemize}
+		\item Similar to MIR, encoding of the entire media
+		\item But limited accuracy when task requires focus on smaller details
+	\end{itemize}
+	\item Part prototypes~\cite{chen2019this,nauta2021neural,rymarczyk2021protopshare,wang2021interpretable}
+	\begin{itemize}
+		\item Uses features prior to spatial pooling
+		\item Learn several prototypical parts per class
+		\item Useful for tasks such as fine-grained classification
+		\item Smaller parts = more chance for collisions between classes
+		\\ $\rightarrow$ how to handle prototype sharing?
+	\end{itemize}
+\end{itemize}	
+\end{frame}
+
+\begin{frame}{ProtoPNet training~\cite{chen2019this}}
+	\begin{figure}
+		\includegraphics[width=\textwidth]{figures/protopnet_training_1.png}			
+	\end{figure}
+	\begin{itemize}
+		\item Prototypes initialized randomly in latent space $\approx$ K-means
+		\item $P^{(c)}_i$: $i$-th prototype of class $c$
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{ProtoPNet training~\cite{chen2019this}}
+	\begin{figure}
+		\includegraphics[width=\textwidth]{figures/protopnet_training_2.png}			
+	\end{figure}
+	\begin{itemize}
+		\item $F: \mathcal{X} \rightarrow \mathbb{R}^{H\times W\times D}$, feature extractor
+		\item $H\times W$ points ($\approx$ part representations) per training image
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{ProtoPNet training~\cite{chen2019this}}
+	\begin{figure}
+		\only<1>{\includegraphics[width=\textwidth]{figures/protopnet_training_2.png}}	
+		\only<2>{\includegraphics[width=\textwidth]{figures/protopnet_training_3.png}}		
+	\end{figure}
+	\begin{itemize}
+		\item \textbf{Objective 1}: At least one part should be similar to a prototype of the correct class
+		\item \only<1>{\textbf{Exercise}} 
+		\only<2>{For $(x,c)\in \mathcal{X}_{train}$,~$\mathcal{L}_{clustering}(x,c)=\min\limits_{P_i^{(c)}} \min\limits_{z \in F(x)} \|z-P_i^{(c)}\|^2_2$}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{ProtoPNet training~\cite{chen2019this}}
+	\begin{figure}
+		\only<1>{\includegraphics[width=\textwidth]{figures/protopnet_training_2.png}}	
+		\only<2>{\includegraphics[width=\textwidth]{figures/protopnet_training_4.png}}		
+	\end{figure}
+	\begin{itemize}
+		\item \textbf{Objective 2}: No part should be similar to a prototype of another class
+		\item \only<1>{\textbf{Exercise}} 
+		\only<2>{For $(x,c)\in \mathcal{X}_{train}$,~$\mathcal{L}_{separability}(x,c)=-\min\limits_{P_i^{(c')}, c'\neq c} \min\limits_{z \in F(x)} \|z-P_i^{(c')}\|^2_2$}
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{ProtoPNet training~\cite{chen2019this}}
+	\begin{figure}
+		\includegraphics[width=\textwidth]{figures/protopnet_training_5.png}		
+	\end{figure}
+	\begin{itemize}
+		\item After training, (hopefully) obtain class specific clusters
+		\item Projection step to anchor prototypes into actual data points
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Recap}
+\begin{itemize}
+	\item During training, clusters are created by
+	\begin{itemize}
+		\item Moving the position of the training points (gradient descent through $F$)
+		\item Moving the position of the (temporary) prototypes (direct modification of abstract points)
+	\end{itemize}
+	\item After training/projection, a prototype is:
+	\begin{itemize}
+		\item A vector in latent space
+		\item Close to the (mathematical) centroid of a cluster of class-specific training points
+		\item The representation of part of a training image
+	\end{itemize} 
+
+\end{itemize}	
+\end{frame}
+
+\begin{frame}{Final overview (in practice)}
+	\centering
+	\includegraphics[width=0.9\textwidth]{figures/case_based_reasoning_practice.png}
+ \end{frame}
+
+ \begin{frame}{This looks like that: }
+	\centering
+	\only<1>{\includegraphics[width=0.8\textwidth]{figures/similarity_1.png}}
+	\only<2>{\includegraphics[width=0.8\textwidth]{figures/similarity_2.png}}
+	\only<3>{\includegraphics[width=0.8\textwidth]{figures/similarity_3.png}}
+	\only<4>{\includegraphics[width=0.8\textwidth]{figures/similarity_4.png}}
+	\only<5>{\includegraphics[width=0.8\textwidth]{figures/similarity_5.png}}
+ \end{frame}
+
+ \begin{frame}{State of the art}
+ \begin{itemize}
+	\item ProtoPNet~\cite{chen2019this}: classification = weighted sum of similarity scores to class-specific prototypes
+	\item ProtoTree~\cite{nauta2021neural}: classification = decision tree (prototypes shared among classes)
+	\item ProtoPShare~\cite{rymarczyk2021protopshare}: ProtoPNet + prototype merging
+	\item ProtoPool~\cite{rymarczyk2021interpretable}: ProtoPNet + prototype sharing
+	\item TESNet~\cite{wang2021interpretable}: ProtoPNet + replaces L2 distance with projection metric
+	\item PIPNet~\cite{nauta2023pip}: Representation learning + cosine distance + visual similarity as an explicit learning objective
+ \end{itemize}
+ But, even self-explainable models have limitations:
+ \begin{itemize}
+	\item Reliance on opaque feature extractor
+	\item Reasons for similarity sometimes unclear
+	\item Imprecise prototype reconstruction
+ \end{itemize}
+ \end{frame}
+ 
+\section{Properties of explanations and how to measure them}
+
+\begin{frame}{A large (and growing) ecosystem of explanation methods}
+	\begin{figure}
+		\centering
+	\copyrightbox{
+		\includegraphics[width=0.9\textwidth]{figures/edge_detectors.png}
+	}{\tiny Source: Adebayo \textit{et al.}\cite{Adebayo2018SanityCF}}
+	\end{figure}
+	Multiple explanation methods return different results: how to decide which is ``right''?
+\end{frame}
+	
+	
+\begin{frame}{Some properties of explanations}
+	\begin{center}
+		\textbf{Correctness} \\
+		How well do the explanations fit the model behaviour?\\
+	\end{center}
+	\begin{center}
+		\textbf{Stability} \\
+		How similar explanations are for similar images?\\
+	\end{center}
+	And many more: see Co-12 in \cite{nauta2023anecdotal} (\eg Completeness, Consistency, Compactness)
+\end{frame}
+	
+\begin{frame}{Multiple evaluation metrics}
+	\begin{center}
+		\textbf{Correctness} \\
+		\textit{Sanity check} \cite{Adebayo2018SanityCF} \\
+		\textit{Area under Deletion/Insertion curve (AUDC/AUIC)\cite{petsiuk2018rise,alvarez2018senn}, \\
+		Causal Local Explanation (CLE)\cite{plumb2018model}\\
+		Average Drop (AD)\cite{chattopadhay2018grad}, Average Increase (AI)\cite{chattopadhay2018grad}, Average Gain (AG) \cite{zhang2023opticam}}
+	\end{center}
+	\begin{center}
+		\textbf{Stability} \\
+		\textit{Lipschitz continuity (LIP)~\cite{alvarez2018senn}}
+	\end{center}
+\end{frame}
+
+\begin{frame}{Correctness: Sanity Checks for Saliency Maps~\cite{Adebayo2018SanityCF}}
+	\begin{enumerate}
+		\item Feature importance should depend on the parameters of the model $\mathcal{M}$
+		\only<2->{
+			\begin{itemize}
+				\item Progressively replace the weights of the trained model $\mathcal{M}$ with random values
+				\item See impact on visualization
+			\end{itemize}
+
+		}
+		\item Feature importance should depend on the label of the prediction
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Does the visualization depends on the parameters of the model?}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.8\textwidth]{figures/sanity_checks_for_saliency_maps.png}
+	\end{figure}
+\end{frame}
+
+\begin{frame}{Does the visualization depends on the parameters of the model?}
+\begin{itemize}
+	\item Methods based on Guided-backpropagation seem insensitive to parameter randomization
+	\item Methods based on $x \odot \dfrac{\delta M}{\delta x}$ seem to retain some information about the input
+	\item Methods based solely on $\dfrac{\delta M}{\delta x}$ seem OK (with some weird artifacts)
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Correctness: Sanity Checks for Saliency Maps~\cite{Adebayo2018SanityCF}}\begin{enumerate}
+ \item Feature importance should depend on the parameters of the model $\mathcal{M}$
+ \item Feature importance should depend on the label of the prediction \pause
+	\begin{itemize}
+		\item Shuffle training set labels and retrain model
+		\item See impact on visualization
+	\end{itemize}
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Does the visualization depends on the label of the prediction?}
+	\begin{figure}
+		\centering
+		\includegraphics[width=0.5\textwidth]{figures/random_labels.png}
+	\end{figure}
+	\begin{itemize}
+	\item Methods based on Guided-backprop seem insensitive to label randomization.
+	\item So do methods based on Image $\odot$ grads, with the caveat that MNIST contain very sparse images
+	\item Again, methods based solely on gradients seem OK
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Conclusion on Sanity Checks for Saliency Maps}
+	\begin{itemize}
+		\item According to the paper, some widely used visualization methods seem to exhibit the same characteristics as edge detectors
+		\item Results partially invalidated in recent study~\cite{hedström2024freshlooksanitychecks}
+		\begin{itemize}
+			\item Results vary widely depending on gradient pre-processing (normalization, polarity)
+			\item Layer-order matters
+			\item Choice of similarity measure matters
+		\end{itemize}
+		\item But once the doubt is here, we may wonder: how deep goes the rabbit hole?
+		\begin{itemize}
+			\item It goes pretty deep...~\cite{dombrowski2019explanationsa}
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Correctness}
+	Deletion methods: if a pixel is truly important, then let's remove it and see the evolution of the model output.
+	\begin{itemize}
+		\item Area under Deletion curve (AUDC)\cite{petsiuk2018rise,alvarez2018senn}, Area under Insertion curve (AUIC) \cite{petsiuk2018rise}
+	\end{itemize}
+	\only<2>{
+	\begin{itemize}
+		\item Average Drop (AD)\cite{chattopadhay2018grad}, Average Increase (AI)\cite{chattopadhay2018grad}, Average Gain (AG) \cite{zhang2023opticam}
+	\end{itemize}
+	}
+	
+	\only<1>{
+		\begin{figure}
+				\centering
+			\copyrightbox{
+				\includegraphics[height=0.6\textheight]{figures/deletion_game.png}
+			}{\tiny Source: Bodria \textit{et al.}\cite{bodria2021benchmarking}}
+		\end{figure}
+		\centering
+	}
+	\only<2>{
+		\begin{figure}
+			\begin{subfigure}[b]{0.30\textwidth}
+					\centering
+				\includegraphics[height=0.4\textheight]{figures/ood_sample_org.png}
+			\end{subfigure}
+			$\times$
+			\begin{subfigure}[b]{0.30\textwidth}
+					\centering
+				\includegraphics[height=0.4\textheight]{figures/ood_sample_mask.png}
+			\end{subfigure}
+			$=$
+			\begin{subfigure}[b]{0.30\textwidth}
+					\centering
+				\includegraphics[height=0.4\textheight]{figures/ood_sample_exp.png}
+			\end{subfigure}
+		\end{figure}
+	}
+\end{frame}
+		
+\begin{frame}{Correctness: The issue}
+	We are evaluating (local) explanations using perturbed samples that greatly differ from the original image \cite{gomez2022metrics}
+	\begin{columns}
+		\begin{column}{0.6\textwidth}
+		\only<1>{
+			\begin{figure}
+				\centering
+				\includegraphics[height=0.5\textheight]{figures/deletion_issue.pdf}
+			\end{figure}
+		}
+		\only<2>{
+			\begin{figure}
+				\centering
+				\includegraphics[height=0.5\textheight]{figures/deletion_local.pdf}
+			\end{figure}
+		}
+		\end{column}
+		\begin{column}{0.4\textwidth}
+			\only<2>{
+			Instead, use the saliency map to build a local approximation $E_{X_0}$ of $f$ $\rightarrow$ surrogate model.
+			}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Surrogate models}
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			Surrogate framework (used in \cite{ribeiro2016why,Lundberg2017AUA,plumb2018model}) builds a local approximation of $f$ around $X_0$ as:
+			\[E_{X_0}(X) = s(X_0)(X-X_0)+f(X_0)\]
+			$\approx$ hyperplane tangent to $f$ at $X_0$, 
+	assuming that \[s(X_0) \approx \dfrac{\delta f}{\delta X}(X_0)\]
+	In particular, $E_{X_0}(X_0) = f(X_0)$.
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=\textwidth]{figures/surrogate.pdf}
+			\end{figure}
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\newcommand{\tx}{\ensuremath{\tilde{X}}}
+
+\begin{frame}{Correctness}
+Causal Local Explanation (CLE) \cite{plumb2018model}:
+$CLE(X_0) = \mathbb{E}_{\|\tx-X_0\|_2<\epsilon} C(X_0,\tx) $
+\begin{columns}
+	\begin{column}{0.5\textwidth}
+		\begin{figure}
+			\centering
+			\includegraphics[width=\textwidth]{figures/correctness_issue.pdf}
+		\end{figure}
+	\end{column}
+	\begin{column}{0.4\textwidth}
+	Prediction error $$C(X_0,\tx)=|E_{X_0}(\tx)-f(\tx)|$$
+	May ignore potential model instability
+	\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Correctness}
+	Local Relative Correctness (LRC)~\cite{xudarme2023stability} :
+	$LRC(X_0) = \mathbb{E}_{\|\tx-X_0\|_2<\epsilon} \dfrac{C(X_0,\tx)}{\Delta_f(X_0,\tx) + \eta^2}$
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			\begin{figure}
+				\centering
+				\includegraphics[width=\textwidth]{figures/correctness.pdf}
+			\end{figure}
+		\end{column}
+		\begin{column}{0.4\textwidth}
+		Model instability $\Delta_f(X_0,\tx) = |f(X_0)-f(\tx)|$ \\(can be maximised by adversarial sampling)
+		\end{column}
+	\end{columns}
+\end{frame}
+
+\begin{frame}{Stability}
+	\begin{center}
+		\textit{"Stability [...] aims at validating how {\bf consistent} the explanations are for {\bf similar records}"}\cite{bodria2021benchmarking}
+	\end{center}
+	``Local Lipschitz continuity'' (Alvarez-Melis \& Jaakkola \cite{alvarez2018senn}): \\
+	\vspace{0.5cm}
+	\begin{tabular}{ccc}
+		\multirow{2}{*}{$LIP(s,X_0) = \max\limits_{\tx~s.t.~\|\tx-X_0\|_2 < \epsilon}$} &
+		\multirow{2}{*}{$\dfrac{\|s(\tx)-s(X_0)\|_2}{\|\tx-X_0\|_2}$} & \only<1>{\multirow{2}{*}{(the lower, the better)}}\only<3>{$\leftarrow$ a constant explanation $s$ is}\\
+		& & \only<3>{perfectly stable} \\
+		& \only<2>{$\uparrow$} & \\
+		& \multicolumn{2}{c}{\only<2>{does not guarantee \textbf{model} stability }}\\
+		& & \\
+	\end{tabular}
+\begin{center}
+	\only<3>{When are we evaluating the stability of the model instead of the stability of the explanation?}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Model instability or explanation instability}
+\begin{tabular}{cccc}
+& Image & ML-FEM~\cite{bourroux2022multi} & CB-CAM~\cite{xudarme2023stability} (trivial) \\
+\multirow{5}{*}{Original}  &
+\multirow{5}{*}{\includegraphics[height=0.3\textheight]{figures/explanation_source.jpg}} &
+\multirow{5}{*}{\includegraphics[height=0.3\textheight]{figures/explanation_basis.png}} &
+\multirow{5}{*}{\includegraphics[height=0.3\textheight]{figures/cb_cam.png}} \\ \\ \\ \\ \\ \\
+\multirow{5}{*}{Adversarial sample}  &
+\multirow{5}{*}{\includegraphics[height=0.3\textheight]{figures/explanation_source.jpg}} &
+\multirow{5}{*}{\includegraphics[height=0.3\textheight]{figures/explanation_adversarial.png}} &
+\multirow{5}{*}{\includegraphics[height=0.3\textheight]{figures/cb_cam.png}} \\ \\ \\ \\ \\ \\
+\end{tabular}
+\pause
+\begin{center}
+Stability cannot be evaluated independently of correctness!
+\end{center}
+\end{frame}
+
+\begin{frame}{Stability}
+Rather than evaluating how well $s(X_0)$ and $s(\tx)$ match, evaluate the \textbf{consistency of respective surrogate models}.
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{figure}
+	\centering
+	\includegraphics[height=0.55\textheight]{figures/stability.pdf}
+\end{figure}
+\end{column}
+\begin{column}{0.5\textwidth}
+%$$D(X_0,\tx) = \Big|E_{X_0}\Big(\dfrac{X_0+\tx}{2}\Big)-E_{\tx}\Big(\dfrac{X_0+\tx}{2}\Big)\Big|$$
+Local Surrogate Stability (LSS)~\cite{xudarme2023stability}
+\[LSS(s,X_0) = \max\limits_{\tx~s.t.~\|\tx-X_0\|_2 < \epsilon}\dfrac{D(X_0,\tx)}{\|\tx-X_0\|_2}\]
+\pause
+\begin{itemize}
+\item Resilient to ``constant'' explanations
+\item Takes into account local model behaviour
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Conclusion on evaluation of XAI methods}
+	\begin{itemize}
+		\item All that glitters is not gold!
+		\item Just because an XAI method provides a convincing (``pretty'') explanation does not necessarily mean that it is accurate ($\approx$ confirmation bias)
+		\item There even exists some ways of systemically fooling XAI methods ($\approx$ adversarial attacks)~\cite{dombrowski2019explanationsa}
+		\begin{itemize}
+			\item By crafting perturbed images with targeted explanations (limited scope)
+			\item By modifying the model itself. Can open up the door to developers hiding some failures/biases of their model under the carpet
+		\end{itemize}
+		\item A dire need for evaluation platforms for explanations (who watches the watchmen?)
+	\end{itemize}	
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+	\frametitle{References}
+   \bibliographystyle{ieeetr}
+   \bibliography{references.bib}
+   %\printbibliography
+\end{frame}
+
+\end{document}
