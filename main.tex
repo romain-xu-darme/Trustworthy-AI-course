@@ -57,7 +57,7 @@
 \end{frame}
 
 
-\section{What is XAI and why do we need it?}
+\section{Trust in machine-learning models?}
 
 \begin{frame}{Traditional programming vs machine learning}
 	\only<1>{
@@ -107,14 +107,264 @@
 	\item What kind of information?  \cite{miller2019explanation,lipton2018mythos,ashoori2019ai,europeancommission2020assessment}
 	\begin{itemize}
 		\item Performance (TODO metrics that depend on the modality)
-		\item Algorithmic transparency (TODO reproducibility)
-		\item Data quality (TODO aleatoric /epistemic uncertainty)
+		\item Algorithmic transparency
+		\item Data quality
 		\item Uncertainty estimation
-		\item \textbf{Interpretability}
-		\item \textbf{Explainability}
+		\item Robustness
+		\item Interpretability
+		\item Explainability
 		\item $\ldots$
 	\end{itemize}
-\end{itemize}	
+\end{itemize}
+\end{frame}
+
+\begin{frame}{A word about the AI Act}
+	Article 14 - Human oversight
+	[...]
+	\begin{itemize}
+		\item[3.] Human oversight shall be ensured through either one or all of the following measures:
+		\begin{enumerate}
+			\item[(a)] identified and built, when technically feasible, into the high-risk AI system by the provider before it is placed on the market or put into service;
+			\item[(b)] identified by the provider before placing the high-risk AI system on the market or putting it into service and that are appropriate to be implemented by the user.
+		\end{enumerate}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{A word about the AI Act}
+	\begin{itemize}
+		\item[4.] The measures referred to in paragraph 3 shall enable the individuals to whom human oversight is assigned to do the following, as appropriate to the circumstances:
+		\begin{enumerate}
+			\item[(a)] fully understand the capacities and limitations of the high-risk AI system and be able to duly monitor its operation, so that signs of anomalies, dysfunctions and unexpected performance can be detected and addressed as soon as possible; 
+			\begin{itemize}
+				\item Out-of-distribution detection
+				\item Anomaly detection
+			\end{itemize}
+				\item[(b)] remain aware of the possible tendency of automatically relying or over-relying on the output produced by a high-risk AI system (‘automation bias’), in particular for high-risk AI systems used to provide information or recommendations for decisions to be taken by natural persons;
+				\begin{itemize}
+				\item Uncertainty estimation
+			\end{itemize}
+			\end{enumerate}
+	\end{itemize}
+\end{frame}
+	
+\begin{frame}{A word about the AI Act}
+	\begin{itemize}
+		\item[4.]The measures referred to in paragraph 3 shall enable the individuals to whom human oversight is assigned to do the following, as appropriate to the circumstances:
+		\begin{enumerate}
+				\item[(c)] be able to correctly interpret the high-risk AI system’s output, taking into account in particular the characteristics of the system and the interpretation tools and methods available;
+			\begin{itemize}
+				\item Explainable AI
+			\end{itemize}
+				\item[(d)] be able to decide, in any particular situation, not to use the high-risk AI system or otherwise disregard, override or reverse the output of the high-risk AI system;
+				\item[(e)] be able to intervene on the operation of the high-risk AI system or interrupt the system through a “stop” button or a similar procedure.
+			\end{enumerate}
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Performance}
+
+
+\end{frame}
+
+
+\begin{frame}{Algorithmic transparency}
+	\begin{center}
+		\emph{How was the model trained?}
+	\end{center}
+	\pause
+	\begin{enumerate}
+		\item Source code
+		\begin{itemize}
+			\item Model initialization
+			\begin{itemize}
+				\item Architecture: ResNet~\cite{he2016deep}, VGG~\cite{simonyan2014deep}
+				\item Weights initialization (random seed)
+			\end{itemize}
+			\item Optimizer
+			\begin{itemize}
+				\item Algorithm: Adam~\cite{kingma2014adam}, SGD~\cite{kiefer1952stochastic}, RMSprop~\cite{tieleman2012lecture}, etc.
+				\item Settings: learning rate, etc.
+			\end{itemize}
+			\item Data preprocessing
+			\item Hyperparameters
+			\begin{itemize}
+				\item Number of training epochs
+				\item Batch size
+			\end{itemize}
+		\end{itemize}
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}{Algorithmic transparency}
+	\begin{center}
+		\emph{How was the model trained?}
+	\end{center}
+	\begin{enumerate}
+		\item[2.] Training platform
+		\begin{itemize}
+			\item Software
+			\begin{itemize}
+				\item Framework (PyTorch, Tensorflow, etc) and version
+				\item GPU driver
+			\end{itemize}
+			\item Hardware
+			\begin{itemize}
+				\item CPU type
+				\item GPU type
+			\end{itemize}
+		\end{itemize}
+	\end{enumerate}
+	\pause
+	\begin{itemize}
+		\item Due to floating points approximations, sometimes $a\times (b+c) \neq a\times b+a\times c$.
+		\item The same exact code may yield different models from one machine to the next
+		\item Algorithmic transparency is (kinda) useless without \textbf{reproducibility} of the results
+		\item Often collides with industrial practices...
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Data quality}
+	\begin{center}
+		How was the training data obtained?
+	\end{center}
+	\begin{itemize}
+		\item Strong reliance on crowdsourcing~\cite{brabham2008crowdsourcing} platforms (\eg Amazon Mechanical Turk), with several pitfalls
+		\begin{itemize}
+			\item Ethical challenges
+			\item Non-expert annotators often produce erroneous labels
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Data quality}
+	\begin{center}
+		Does the training data fully reflects the problem?
+	\end{center}
+	\only<1>{
+	\begin{figure}
+		\includegraphics[width=0.5\textwidth]{figures/epistemic_1.png}
+	\end{figure}}
+	\only<2>{
+		\begin{figure}
+			\includegraphics[width=0.5\textwidth]{figures/epistemic_2.png}
+		\end{figure}
+	}
+	\only<3>{
+		\begin{figure}
+			\includegraphics[width=0.5\textwidth]{figures/epistemic_3.png}
+		\end{figure}
+	}
+	\begin{itemize}
+		\item \textbf{Epistemic uncertainty} can be reduced with more training data
+		\pause
+		\pause
+		\item Data augmentation can help but also preserves biases
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Data quality}
+	\begin{center}
+		Does the training data fully reflects the problem?
+	\end{center}
+	\begin{figure}
+		\includegraphics[width=0.5\textwidth]{figures/aleatoric_1.png}
+	\end{figure}
+	\begin{itemize}
+		\item \textbf{Aleatoric uncertainty} is inherent to the problem
+		\begin{itemize}
+			\item \eg flipping a coin, noisy input
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Data quality}
+	\begin{itemize}
+		\item Data quality usually evaluated implicitly using a validation set $\approx$ ability of the model to generalize to unseen examples
+		\item In real-life use cases, a mix of both aleatoric and epistemic uncertainty
+	\end{itemize}
+	\begin{figure}
+		\includegraphics[width=0.8\textwidth]{figures/uncertainty.png}
+	\end{figure}
+	\pause
+	\begin{itemize}
+		\item How to evaluate uncertainty?
+	\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Uncertainty estimation}
+	\begin{itemize}
+		\item The ability to say \emph{'I don't know'}
+		\item Encapsulates both epistemic and aleatoric uncertainty
+		\item Stems from the inability to fully model the data distribution (otherwise, we would not need machine learning...)
+		\item Several related tasks
+		\begin{itemize}
+			\item Out-of-distribution detection / Open-set recognition
+			\item Anomaly detection
+			\item etc
+		\end{itemize}
+	\end{itemize}
+\end{frame}
+
+\begin{frame}{Out-of-distribution detection / Open-set recognition}
+\begin{figure}
+	\includegraphics[width=0.65\textwidth]{figures/ood.png}
+\end{figure}
+\begin{itemize}
+	\item \only<1>{\textbf{Open-set recognition}: identify samples from the general training distribution that don't belong to any known class} \only<2>{\textbf{Out-of-distribution detection}: identify samples outside the general training distribution}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Out-of-distribution detection / Open-set recognition}
+\begin{itemize}
+	\item In practice, the ``general training distribution'' is hard to define
+\end{itemize}
+\begin{columns}
+	\begin{column}{0.5\textwidth}
+	\copyrightbox{
+		\includegraphics[width=\textwidth]{figures/covariate.pdf}
+	}{Source: \cite{wang2024dissecting}}
+	\end{column}
+	\begin{column}{0.5\textwidth}
+		\begin{itemize}
+			\item Open set $\approx$ semantic shift without covariate shift
+			\item Out-of-distribution $\approx$ covariate (+ semantic) shift
+		\end{itemize}
+	\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Anomaly detection}
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			\only<1>{
+			\begin{figure}
+				\includegraphics[width=\textwidth]{figures/anomaly.png}
+			\end{figure}
+			}
+			\only<2>{
+				\copyrightbox{	
+					\includegraphics[width=\textwidth]{figures/welding.png}}
+				{Source: ~\cite{tripicchio2022welding}}
+			}
+		\end{column}
+		\begin{column}{0.5\textwidth}
+			\begin{itemize}
+				\item Training on positive examples only
+				\pause
+				\item Used to detect defects in production chains (\eg welding)
+			\end{itemize}
+		\end{column}
+	\end{columns}
+
+\end{frame}
+
+
+\begin{frame}{Robustness}
+
+
 \end{frame}
 
 \begin{frame}{Interpretability v. Explainability}
@@ -160,7 +410,6 @@
 	\end{itemize}
 \end{itemize}
 \end{frame}
-
 
 \section{Post-hoc explanation methods for models and decisions}
 
