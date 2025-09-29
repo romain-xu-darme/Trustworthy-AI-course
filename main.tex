@@ -583,13 +583,47 @@
 	\begin{itemize}
 		\item Built to satisfy desirable axioms (properties)
 		\begin{itemize}
+			% comment for presenter: X,Y : datapoints (images, tabular data, whatever)
+			% i: feature to be explained
+			% sensitivity means changing any feature that also changes the output, while keeping the rest of the input fixed, should lead to the attribution method having a non-zero attribution score
 			\item Sensitivity: $\forall X,Y,i~(x_i \neq y_i)\land (x_{j\neq i}=y_{j \neq i}) \land (F(X) \neq F(Y)) \Rightarrow IG(F,x_i) \neq 0$
+			% comment for presenter: the implementation invariance counterexample in the paper refers to two networks, where the ReLU is repeated twice eg. ReLU(ReLU(x)-1) vs ReLU(ReLU(x-1))
 			\item Implementation invariance: let $F$ and $G$ such that $\forall X,~F(X)=G(X)$ (functional equivalence), then $IG(F,X)=IG(G,X)$
 		\end{itemize}
 		\pause
 		\item But sensitive to the choice of baseline
 		\item Can be combined with SmoothGrad, and/or averaged over multiple baselines for increased stability
 	\end{itemize}
+\end{frame}
+
+\begin{frame}{Gradient Class Activation Mapping (Grad-CAM)}
+	\begin{columns}
+		\begin{column}{0.5\textwidth}
+			\only<1>{
+				\begin{figure}
+				\includegraphics[width=\textwidth]{figures/GradCAM_Pipeline.png}
+				\caption{Pipeline for generating a Grad-CAM heatmap. \href{https://xai-tutorials.readthedocs.io/en/latest/_model_specific_xai/Grad-CAM.html}{Clickable source}.}
+			\end{figure}
+			}
+			\only<2>{	
+				\begin{figure}
+				\includegraphics[width=\textwidth]{figures/GradCAM_Pipeline_Bugged.png}
+				\caption{Pipeline for generating a Grad-CAM heatmap. \href{https://xai-tutorials.readthedocs.io/en/latest/_model_specific_xai/Grad-CAM.html}{Clickable source}. Class alternated.}
+			\end{figure}}
+		\end{column}
+
+		\begin{column}{0.5\textwidth}
+			\begin{itemize}
+				\item Idea: Which regions of the image contribute to the target prediction?
+				\item Compute gradient of $f(y)$ wrt. given convolution layer
+				\item Question: Why is ReLU applied to the gradient? % Answer: We are motivated by what positively affects this class
+				\item Question: What class of models can this be applied to? % Convolutional layers that are connected to the input
+				\visible<2>{
+					\item Is it always useful?
+					}
+			\end{itemize}
+		\end{column}
+	\end{columns}
 \end{frame}
 
 \begin{frame}{Other feature attribution methods}
