@@ -533,6 +533,7 @@
 		\begin{column}{0.6\textwidth}
 			\begin{itemize}
 				\item Simple to compute
+				% to keep in mind: locally non-piecewise then weights are the gradient
 				\item Accurate if model is piece-wise linear, \ie $F(X)=\sum_iw_ix_i \Rightarrow w_i = \dfrac{\delta F}{\delta x_i}$
 				\uncover<2->{
 					\item But sometimes hard to interpret
@@ -770,7 +771,7 @@
 	\begin{itemize}
 		\item Testing with Concept Activation Vectors (TCAV)~\cite{Kim2017InterpretabilityBF}
 		\item 
-		\only<1>{$f_l:\mathbb{R}^n\rightarrow\mathbb{R}^m$, restriction of $f$ to an intermediate layer with $l$ neurons (class independent)}
+		\only<1>{$f_l:\mathbb{R}^n\rightarrow\mathbb{R}^m$, restriction of $f$ to an intermediate layer with $m$ neurons (class independent)}
 		\only<2>{CAV $v_C^l$: the normal vector to a learned decision boundary between positive/negative samples of a concept (class independent)}
 		\only<3>{Class $k$ sensitivity to concept $C$ at $x$: $S_{C,k,l}(x)=\nabla h_{l,k}(f_l(x))\cdot v_C^l$ \\ \ie does adding $v_C^l$ to $f_l(x)$ increase $k$-th logit value?}
 	\end{itemize}
